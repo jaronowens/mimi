@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
+@import url(vendor/normalize.css);
+
+/* Variable declaraions */
+:root {
+    --sans: "Roboto", sans-serif;
+
+    /* Viewpoints */
+    --small: 320px;
+    --medium: 768px;
+    --large: 1024px;
+
+    /* Colors */
+    /* colors go here */
+}
+
+/* Partials */
+@import url(partials/typography.css);
+@import url(partials/layout.css);
