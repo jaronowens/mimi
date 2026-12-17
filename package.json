@@ -15,9 +15,12 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"test:unit": "vitest",
-		"test": "npm run test:unit -- --run"
+		"test": "npm run test:unit -- --run",
+		"api": "npm --prefix ../mimi-api start",
+		"fixtures": "node ../mimi-api/node_modules/tsx/dist/cli.mjs scripts/capture-fixtures.ts"
 	},
 	"devDependencies": {
+		"@mimi/api-types": "file:../mimi-api/api-types",
 		"@sveltejs/adapter-auto": "^8.0.1",
 		"@sveltejs/kit": "^3.2.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
