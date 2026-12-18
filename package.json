@@ -17,7 +17,9 @@
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run",
 		"api": "npm --prefix ../mimi-api start",
-		"fixtures": "node ../mimi-api/node_modules/tsx/dist/cli.mjs scripts/capture-fixtures.ts"
+		"fixtures": "node ../mimi-api/node_modules/tsx/dist/cli.mjs scripts/capture-fixtures.ts",
+		"lint": "prettier --check .",
+		"format": "prettier --write ."
 	},
 	"devDependencies": {
 		"@mimi/api-types": "file:../mimi-api/api-types",
@@ -26,6 +28,8 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@vitest/browser-playwright": "^5.1.0",
 		"playwright": "^1.65.1",
+		"prettier": "^3.10.1",
+		"prettier-plugin-svelte": "^4.1.1",
 		"svelte": "^5.57.3",
 		"svelte-check": "^4.7.8",
 		"typescript": "^6.0.3",

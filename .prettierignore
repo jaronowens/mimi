@@ -1,0 +1,15 @@
+# Package Managers
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+
+# Miscellaneous
+/static/
+
+# Third-party code
+/src/css/vendor/
+
+# Specs are a written record; leave them as authored
+/specs/
