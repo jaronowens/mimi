@@ -7,6 +7,12 @@
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
+		<!-- Outside the Svelte tree, so it can show before the first page renders: SvelteKit renders nothing until the
+		     first navigation's loads finish, and those are what wait out a starting database. Toggled by setStarting
+		     in src/lib/session.svelte.ts. -->
+		<p id="mimi-starting" role="status" hidden style="margin: 0; padding: 0.5rem 1rem; background: #fff4ce">
+			Database is starting…
+		</p>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

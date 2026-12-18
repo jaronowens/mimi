@@ -1,12 +1,79 @@
 <script lang="ts">
 	import favicon from '#lib/assets/favicon.svg';
+	import { goto } from '$app/navigation';
+	import { page, navigating } from '$app/state';
+	import { createApi, loginPath } from '#lib/api/index.ts';
+	import { session, logout } from '#lib/session.svelte.ts';
 	import type { LayoutProps } from './$types';
 
-	let { children }: LayoutProps = $props();
+	let { data, children }: LayoutProps = $props();
+
+	const onLogin = $derived(page.url.pathname === '/login');
+
+	// A 401 partway through a session (from a load or a button) marks the session signed out; send the user to log in.
+	// Startup redirects happen in +layout.ts; this covers the session being lost later. If the 401 came from a
+	// navigation's load, wait for that navigation to settle first (it ends on the blank 401 error page, at the URL it was
+	// going to): calling goto while it is still in flight leaves a stale, unresponsive page behind.
+	$effect(() => {
+		if (session.state.status === 'signedOut' && !onLogin && !navigating.to) {
+			goto(loginPath(page.url), { replace: true });
+		}
+	});
+
+	// In multi-user mode this leaves the session signed out and the effect above sends the user to /login (returning
+	// here afterwards); in single-user mode logout signs straight back in as default.
+	const logOut = () => logout(createApi(fetch));
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-{@render children()}
+<header class="app-header">
+	<a class="app-name" href="/">Mimi</a>
+	{#if !onLogin && session.state.status === 'signedIn'}
+		<span class="user">{session.state.user.displayName}</span>
+		{#if session.state.mode === 'multi'}
+			<button type="button" onclick={logOut}>Log out</button>
+		{/if}
+	{/if}
+</header>
+
+<main>
+	{#if data.startupError}
+		<section class="error">
+			<h1>{data.startupError.status}</h1>
+			<p>{data.startupError.message}</p>
+			<button type="button" onclick={() => location.reload()}>Retry</button>
+		</section>
+	{:else}
+		{@render children()}
+	{/if}
+</main>
+
+<style>
+	.app-header {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.5rem 1rem;
+		border-bottom: 1px solid #ddd;
+	}
+
+	.app-name {
+		margin-right: auto;
+		font-weight: bold;
+		text-decoration: none;
+		color: inherit;
+	}
+
+	main {
+		padding: 1rem;
+	}
+
+	.error {
+		max-width: 40rem;
+		margin: 3rem auto;
+		text-align: center;
+	}
+</style>
