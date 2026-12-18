@@ -23,6 +23,7 @@ export interface Client {
 	get<T>(path: string, query?: Query): Promise<T>;
 	post<T>(path: string, body?: unknown): Promise<T>;
 	put<T>(path: string, body?: unknown): Promise<T>;
+	patch<T>(path: string, body?: unknown): Promise<T>;
 	del<T>(path: string): Promise<T>;
 }
 
@@ -129,6 +130,7 @@ export function createClient(options: ClientOptions): Client {
 		get: (path, query) => request('GET', path, undefined, query),
 		post: (path, body) => request('POST', path, body),
 		put: (path, body) => request('PUT', path, body),
+		patch: (path, body) => request('PATCH', path, body),
 		del: (path) => request('DELETE', path)
 	};
 }

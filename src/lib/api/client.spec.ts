@@ -71,6 +71,14 @@ describe('requests', () => {
 		expect(calls[0].init.body).toBe('{"username":"alice","pin":"1234"}');
 	});
 
+	it('sends PATCH with a JSON body', async () => {
+		const { client, calls } = setup([json(200, [])]);
+		await client.patch('/user/media', [{ mediaID: 1, rating: 4 }]);
+		expect(calls[0].init.method).toBe('PATCH');
+		expect(headersOf(calls[0].init)['Content-Type']).toBe('application/json');
+		expect(calls[0].init.body).toBe('[{"mediaID":1,"rating":4}]');
+	});
+
 	it('sends no content type without a body, and uses DELETE for del', async () => {
 		const { client, calls } = setup([new Response(null, { status: 204 })]);
 		await client.del('/search/1');
