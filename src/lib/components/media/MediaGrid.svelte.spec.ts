@@ -21,7 +21,8 @@ describe('MediaGrid', () => {
 	it('gives two grids different galleries', async () => {
 		const first = await render(MediaGrid, { items });
 		const second = await render(MediaGrid, { items });
-		const gallery = (c: HTMLElement) => c.querySelector<HTMLAnchorElement>('a.glightbox')!.dataset.gallery;
+		const gallery = (c: HTMLElement) =>
+			c.querySelector<HTMLAnchorElement>('a.glightbox')!.dataset.gallery;
 		expect(gallery(first.container)).not.toBe(gallery(second.container));
 	});
 

@@ -10,5 +10,6 @@ export const mediaApi = (client: Client) => ({
 	getMedia: (id: number, query?: Query) => client.get<MediaDetail>(`/media/${id}`, query),
 
 	/** PATCH /user/media: apply the current user's rating, reaction and counter changes; answers the updated rows. */
-	updateUserMedia: (changes: UserMediaChange[]) => client.patch<UserMediaData[]>('/user/media', changes)
+	updateUserMedia: (changes: UserMediaChange[]) =>
+		client.patch<UserMediaData[]>('/user/media', changes)
 });

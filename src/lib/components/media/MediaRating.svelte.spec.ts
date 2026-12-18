@@ -28,7 +28,9 @@ describe('MediaRating', () => {
 
 	it('clears the rating with null, and only offers to when there is one', async () => {
 		const onchange = setup(values({ rating: 2 }));
-		await expect.element(page.getByRole('button', { name: '2', exact: true })).toHaveAttribute('aria-pressed', 'true');
+		await expect
+			.element(page.getByRole('button', { name: '2', exact: true }))
+			.toHaveAttribute('aria-pressed', 'true');
 		await page.getByRole('button', { name: 'Clear' }).click();
 		expect(onchange).toHaveBeenCalledWith({ mediaID: 5, rating: null });
 	});

@@ -45,7 +45,9 @@
 			<dd>{node.source}</dd>
 		{/if}
 		<dt>File</dt>
-		<dd>{node.fileSource === 'local' ? 'Local' : node.fileSource === 'hydrus' ? 'Hydrus' : 'None'}</dd>
+		<dd>
+			{node.fileSource === 'local' ? 'Local' : node.fileSource === 'hydrus' ? 'Hydrus' : 'None'}
+		</dd>
 		<dt>Hydrus</dt>
 		<dd>{syncedAt ? `Synced ${syncedAt}` : 'Never synced'}</dd>
 	</dl>
@@ -75,7 +77,9 @@
 	{#if node.files.length > 0}
 		<ul class="files">
 			{#each node.files as file (file.id)}
-				<li><span class="file-name">{file.name}</span> <span class="muted">in {file.source}</span></li>
+				<li>
+					<span class="file-name">{file.name}</span> <span class="muted">in {file.source}</span>
+				</li>
 			{/each}
 		</ul>
 	{:else}

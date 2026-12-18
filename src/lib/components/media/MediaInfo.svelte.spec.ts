@@ -11,13 +11,14 @@ describe('MediaInfo', () => {
 		render(MediaInfo, { node: detail() });
 		await expect.element(page.getByRole('heading', { name: 'cat.jpg' })).toBeInTheDocument();
 		await expect.element(page.getByText('800 × 600')).toBeInTheDocument();
-		await expect.element(page.getByRole('listitem').filter({ hasText: 'cute' })).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('listitem').filter({ hasText: 'cute' }))
+			.toBeInTheDocument();
 		await expect.element(page.getByText('in pictures')).toBeInTheDocument();
 		await expect.element(page.getByText('Never synced')).toBeInTheDocument();
-		await expect.element(page.getByRole('link', { name: 'Open original' })).toHaveAttribute(
-			'href',
-			'http://api.test/pictures/cat.jpg'
-		);
+		await expect
+			.element(page.getByRole('link', { name: 'Open original' }))
+			.toHaveAttribute('href', 'http://api.test/pictures/cat.jpg');
 	});
 
 	it('leaves out dimensions it does not have, and says when there are no tags or files', async () => {

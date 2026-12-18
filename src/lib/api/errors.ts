@@ -9,7 +9,11 @@ export class ApiError extends Error {
 	/** The API's `{ error, stack? }` body, when it sent one. */
 	readonly body?: ApiErrorBody;
 
-	constructor(status: number, message: string, options: { retryAfter?: number; body?: ApiErrorBody } = {}) {
+	constructor(
+		status: number,
+		message: string,
+		options: { retryAfter?: number; body?: ApiErrorBody } = {}
+	) {
 		super(options.body?.error ?? message);
 		this.name = 'ApiError';
 		this.status = status;

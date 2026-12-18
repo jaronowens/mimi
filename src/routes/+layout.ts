@@ -27,6 +27,7 @@ export const load: LayoutLoad = async ({ fetch, url }) => {
 
 	const onLogin = url.pathname === '/login';
 	if (session.state.status === 'signedOut' && !onLogin) redirect(307, loginPath(url));
-	if (session.state.status === 'signedIn' && onLogin) redirect(307, safeNext(url.searchParams.get('next')));
+	if (session.state.status === 'signedIn' && onLogin)
+		redirect(307, safeNext(url.searchParams.get('next')));
 	return { startupError: null };
 };

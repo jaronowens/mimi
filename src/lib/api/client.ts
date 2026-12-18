@@ -63,7 +63,12 @@ export function createClient(options: ClientOptions): Client {
 		return url;
 	};
 
-	async function request<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
+	async function request<T>(
+		method: string,
+		path: string,
+		body?: unknown,
+		query?: Query
+	): Promise<T> {
 		const url = buildURL(path, query);
 		const headers: Record<string, string> = {};
 		const token = getToken();

@@ -5,7 +5,10 @@ import { ApiError } from './errors.ts';
 const BASE = 'http://api.test';
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
-	new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
+	new Response(JSON.stringify(body), {
+		status,
+		headers: { 'Content-Type': 'application/json', ...headers }
+	});
 
 /* A client whose fetch answers from a queue of responses, recording every call. */
 function setup(responses: Array<Response | Error>, overrides: Partial<ClientOptions> = {}) {
@@ -94,7 +97,10 @@ describe('responses', () => {
 	});
 
 	it('resolves 204 and empty bodies to undefined', async () => {
-		const { client } = setup([new Response(null, { status: 204 }), new Response('', { status: 200 })]);
+		const { client } = setup([
+			new Response(null, { status: 204 }),
+			new Response('', { status: 200 })
+		]);
 		await expect(client.put('/user', { displayName: 'A' })).resolves.toBeUndefined();
 		await expect(client.get('/x')).resolves.toBeUndefined();
 	});
@@ -126,7 +132,8 @@ describe('responses', () => {
 });
 
 describe('503 while the database starts', () => {
-	const starting = () => json(503, { error: 'Database is starting, try again shortly' }, { 'Retry-After': '5' });
+	const starting = () =>
+		json(503, { error: 'Database is starting, try again shortly' }, { 'Retry-After': '5' });
 
 	it('waits Retry-After and retries, flagging starting on and then off', async () => {
 		const { client, options, calls } = setup([starting(), starting(), json(200, { ok: 1 })]);
@@ -150,7 +157,9 @@ describe('503 while the database starts', () => {
 	});
 
 	it('does not retry a 503 without Retry-After (startup failed)', async () => {
-		const { client, options } = setup([json(503, { error: 'Database failed to initialize: boom' })]);
+		const { client, options } = setup([
+			json(503, { error: 'Database failed to initialize: boom' })
+		]);
 		const err = await failure(client.get('/user'));
 		expect(err.status).toBe(503);
 		expect(err.message).toBe('Database failed to initialize: boom');
@@ -159,7 +168,10 @@ describe('503 while the database starts', () => {
 	});
 
 	it('clears the starting flag when the retry ends in another error', async () => {
-		const { client, options } = setup([starting(), json(401, { error: 'Invalid or expired token' })]);
+		const { client, options } = setup([
+			starting(),
+			json(401, { error: 'Invalid or expired token' })
+		]);
 		await expect(client.get('/user')).rejects.toBeInstanceOf(ApiError);
 		expect(options.onStarting.mock.calls).toEqual([[true], [false]]);
 	});

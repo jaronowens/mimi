@@ -4,15 +4,15 @@
 
 /* Variable declaraions */
 :root {
-    --sans: "Roboto", sans-serif;
+	--sans: 'Roboto', sans-serif;
 
-    /* Viewpoints */
-    --small: 320px;
-    --medium: 768px;
-    --large: 1024px;
+	/* Viewpoints */
+	--small: 320px;
+	--medium: 768px;
+	--large: 1024px;
 
-    /* Colors */
-    /* colors go here */
+	/* Colors */
+	/* colors go here */
 }
 
 /* Partials */

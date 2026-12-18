@@ -29,7 +29,8 @@ function fakeApi(profile: (token: string | null) => UserProfile | ApiError): Ses
 				return result;
 			}),
 			login: vi.fn(async (username: string, pin: string): Promise<LoginResponse> => {
-				if (pin !== '1234') throw new ApiError(401, 'x', { body: { error: 'Invalid username or PIN' } });
+				if (pin !== '1234')
+					throw new ApiError(401, 'x', { body: { error: 'Invalid username or PIN' } });
 				return { token: `token-${username}`, username, displayName: 'Alice' };
 			})
 		}

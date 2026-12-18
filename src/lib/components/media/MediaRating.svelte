@@ -26,26 +26,37 @@
 				type="button"
 				aria-pressed={values.rating === n}
 				{disabled}
-				onclick={() => setRating(n)}>{n}</button
+				onclick={() => setRating(n)}
 			>
+				{n}
+			</button>
 		{/each}
-		<button type="button" class="clear" disabled={disabled || values.rating === null} onclick={() => setRating(null)}
-			>Clear</button
+		<button
+			type="button"
+			class="clear"
+			disabled={disabled || values.rating === null}
+			onclick={() => setRating(null)}
 		>
+			Clear
+		</button>
 	</div>
 	<div class="row" role="group" aria-label="Reaction">
 		<button
 			type="button"
 			aria-pressed={values.reaction === 'like'}
 			{disabled}
-			onclick={() => toggleReaction('like')}>Like</button
+			onclick={() => toggleReaction('like')}
 		>
+			Like
+		</button>
 		<button
 			type="button"
 			aria-pressed={values.reaction === 'dislike'}
 			{disabled}
-			onclick={() => toggleReaction('dislike')}>Dislike</button
+			onclick={() => toggleReaction('dislike')}
 		>
+			Dislike
+		</button>
 	</div>
 </div>
 
