@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
-
 @import url(vendor/normalize.css);
+@import url(typography.css);
 
 /* Variable declaraions */
 :root {
@@ -12,9 +12,9 @@
 	--large: 1024px;
 
 	/* Colors */
+	--navy: #112d4e;
+	--sea-blue: #3f72af;
+	--periwinkle: #dbe2ef;
+	--nimbus: #f9f7f7;
 	/* colors go here */
 }
-
-/* Partials */
-@import url(partials/typography.css);
-@import url(partials/layout.css);

@@ -5,6 +5,7 @@
 	import { createApi, loginPath } from '#lib/api/index.ts';
 	import { session, logout } from '#lib/session.svelte.ts';
 	import type { LayoutProps } from './$types';
+	import '../css/styles.css';
 
 	let { data, children }: LayoutProps = $props();
 
