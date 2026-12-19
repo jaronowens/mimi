@@ -17,5 +17,8 @@
 	--sea-blue: #3f72af;
 	--periwinkle: #dbe2ef;
 	--nimbus: #f9f7f7;
+	/* State colors: negation and errors, and warnings (first used by the tag search bar) */
+	--rose: #b23a48;
+	--amber: #c77d0a;
 	/* colors go here */
 }

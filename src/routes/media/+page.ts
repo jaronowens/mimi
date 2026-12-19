@@ -1,14 +1,25 @@
 import { redirect } from '@sveltejs/kit';
 import { createApi, rethrowForLoad } from '#lib/api/index.ts';
 import { parsePaging, lastPageOffset } from '#lib/paging.ts';
+import { parseQuery, serializeQuery, type TagQuery } from '#lib/tagQuery.ts';
 import type { PageLoad } from './$types';
 
-// One page of GET /media, at the URL's offset and count (clamped, so a hand-edited URL still makes a valid request)
+// One page of GET /media, at the URL's offset and count (clamped, so a hand-edited URL still makes a valid request),
+// filtered by the URL's tag search (specs/03-tag-search)
 export const load: PageLoad = async ({ fetch, url }) => {
 	const { offset, count } = parsePaging(url.searchParams);
+
+	// A tags param that doesn't parse is shown as an error, not dropped: a broken link shouldn't look like a search
+	const parsed = parseQuery(url.searchParams.get('tags'));
+	if (parsed.error !== undefined) {
+		return { items: [], total: 0, offset, count, query: [] as TagQuery, tagsError: parsed.error };
+	}
+	const query = parsed.value;
+	const tags = serializeQuery(query) || undefined;
+
 	let page;
 	try {
-		page = await createApi(fetch).media.listMedia({ offset, count });
+		page = await createApi(fetch).media.listMedia({ offset, count, tags });
 	} catch (e) {
 		rethrowForLoad(e);
 	}
@@ -20,5 +31,5 @@ export const load: PageLoad = async ({ fetch, url }) => {
 		redirect(307, last.pathname + last.search);
 	}
 
-	return { items: page.items, total: page.total, offset, count };
+	return { items: page.items, total: page.total, offset, count, query, tagsError: null };
 };
