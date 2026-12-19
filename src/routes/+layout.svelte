@@ -32,6 +32,16 @@
 
 <header class="app-header">
 	<a class="app-name" href="/">Mimi</a>
+	<nav class="main-navigation">
+		<ul>
+			<li><a href="/media">Browse</a></li>
+			<li><a href="/">Collections</a></li>
+			<li><a href="/">Rankings</a></li>
+			<li><a href="/">Apps</a></li>
+			<li><a href="/">Settings</a></li>
+			<!-- stubs. added the default route to quiet error logs in the console until these have actual pages. -->
+		</ul>
+	</nav>
 	{#if !onLogin && session.state.status === 'signedIn'}
 		<span class="user">{session.state.user.displayName}</span>
 		{#if session.state.mode === 'multi'}
@@ -56,13 +66,38 @@
 	.app-header {
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
 		gap: 1rem;
 		padding: 0.5rem 1rem;
 		border-bottom: 1px solid #ddd;
 	}
 
+	.main-navigation ul {
+		font-family: var(--lato);
+		padding-inline-start: 0;
+		display: flex;
+		list-style: none;
+		gap: 0 12px;
+		text-transform: uppercase;
+		letter-spacing: 0.6px;
+		& li {
+			& a {
+				color: var(--sea-blue);
+				text-decoration: none;
+				transition: color 125ms ease-in-out;
+				&:hover,
+				&:focus-visible {
+					color: var(--navy);
+				}
+			}
+			&:not(:last-of-type)::after {
+				content: ' \2022';
+				color: var(--sea-blue);
+			}
+		}
+	}
+
 	.app-name {
-		margin-right: auto;
 		font-weight: bold;
 		text-decoration: none;
 		color: inherit;

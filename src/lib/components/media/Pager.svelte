@@ -35,6 +35,7 @@
 	.pager {
 		display: flex;
 		align-items: center;
+		justify-content: center;
 		gap: 1rem;
 		margin: 1rem 0;
 	}
