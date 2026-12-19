@@ -17,7 +17,13 @@ function stubSource(list: Suggestion[] = [], unknownNames: string[] = []) {
 }
 
 function setup(
-	options: { value?: TagQuery; source?: TagSource; applied?: TagQuery; disabled?: boolean } = {}
+	options: {
+		value?: TagQuery;
+		source?: TagSource;
+		dirty?: boolean;
+		blocked?: string;
+		disabled?: boolean;
+	} = {}
 ) {
 	const onsubmit = vi.fn<(query: TagQuery) => void>();
 	const source = options.source ?? stubSource();
@@ -201,13 +207,27 @@ describe('TagSearch', () => {
 		await expect.element(page.getByText(/at most 100 terms/)).toBeVisible();
 	});
 
-	it('marks the Search button when the draft differs from the applied query', async () => {
-		setup({ value: [tag('elf')], applied: [] });
+	it('marks the Search button when dirty', async () => {
+		setup({ value: [tag('elf')], dirty: true });
 		await expect.element(page.getByRole('button', { name: /^Search/ })).toHaveClass(/dirty/);
 	});
 
-	it('does not mark the Search button when the draft is the applied query', async () => {
-		setup({ value: [tag('elf')], applied: [tag('elf')] });
+	it('does not mark the Search button when not dirty', async () => {
+		setup({ value: [tag('elf')] });
 		await expect.element(page.getByRole('button', { name: /^Search/ })).not.toHaveClass(/dirty/);
+	});
+
+	it('refuses to submit while blocked, but still takes chips', async () => {
+		const { input, onsubmit } = setup({ value: [tag('elf')], blocked: 'Fix the filters first.' });
+		await expect.element(page.getByText('Fix the filters first.')).toBeVisible();
+		const button = page.getByRole('button', { name: /^Search/ });
+		await expect.element(button).toHaveAttribute('aria-disabled', 'true');
+
+		// Playwright won't click an aria-disabled button, so this goes through the keyboard
+		await input.fill('cat');
+		await userEvent.keyboard('{Enter}');
+		await expect.element(chips()).toHaveLength(2);
+		await userEvent.keyboard('{Enter}');
+		expect(onsubmit).not.toHaveBeenCalled();
 	});
 });

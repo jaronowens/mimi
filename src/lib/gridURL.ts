@@ -2,10 +2,10 @@
  * URLs for the /media grid (specs/03-tag-search). The URL holds the search that was run, so these build links that
  * keep or change it.
  */
-import { serializeQuery, type TagQuery } from './tagQuery.ts';
+import { SEARCH_PARAMS, searchParams, type MediaSearch } from './mediaSearch.ts';
 
-/** The search parameters the grid understands. Advanced Search (spec 04) adds its filters here. */
-export const GRID_PARAMS = ['offset', 'count', 'tags'] as const;
+/** The parameters the grid understands: paging, then the search (tags, filters and sort, specs/04-advanced-search). */
+export const GRID_PARAMS = ['offset', 'count', ...SEARCH_PARAMS] as const;
 
 /** Anything search parameters can be read from: URLSearchParams, or SvelteKit's read-only page.url.searchParams. */
 type ReadableParams = Pick<URLSearchParams, 'get'>;
@@ -25,14 +25,22 @@ const withSearch = (pathname: string, search: string): string =>
 	search ? `${pathname}?${search}` : pathname;
 
 /*
- * The link that runs `query`: the current URL with `tags` set, or removed for an empty query, and `offset` removed,
- * so a new search starts at the first page. Every other parameter (such as count) is kept.
+ * The link that runs `search`: the current URL with every search parameter (tags, filters, sort) replaced by the
+ * search's own, and `offset` removed, so a new search starts at the first page. Every other parameter (such as count)
+ * is kept.
  */
-export function searchHref(url: Pick<URL, 'pathname' | 'search'>, query: TagQuery): string {
+export function searchHref(url: Pick<URL, 'pathname' | 'search'>, search: MediaSearch): string {
 	const params = new URLSearchParams(url.search);
-	const tags = serializeQuery(query);
-	if (tags) params.set('tags', tags);
-	else params.delete('tags');
+	for (const name of SEARCH_PARAMS) params.delete(name);
+	params.delete('offset');
+	for (const [name, value] of Object.entries(searchParams(search))) params.set(name, value);
+	return withSearch(url.pathname, params.toString());
+}
+
+/* The current URL without one parameter (a bad filter's "Remove this filter" link), from the first page. */
+export function withoutParam(url: Pick<URL, 'pathname' | 'search'>, name: string): string {
+	const params = new URLSearchParams(url.search);
+	params.delete(name);
 	params.delete('offset');
 	return withSearch(url.pathname, params.toString());
 }

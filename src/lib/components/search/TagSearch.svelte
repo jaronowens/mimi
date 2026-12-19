@@ -11,7 +11,6 @@
 		itemText,
 		termText,
 		sameItem,
-		sameQuery,
 		termCount,
 		MAX_TERMS,
 		GROUP_SEPARATOR,
@@ -28,8 +27,10 @@
 		onsubmit: (query: TagQuery) => void;
 		/** Where suggestions and unknown-tag checks come from. */
 		source: TagSource;
-		/** The query last searched, if the page has one: the Search button marks a draft that differs from it. */
-		applied?: TagQuery;
+		/** Whether the draft differs from the search last run: the Search button is marked when it does. */
+		dirty?: boolean;
+		/** When set, searching is refused and this message shows (chips can still be edited). */
+		blocked?: string;
 		placeholder?: string;
 		disabled?: boolean;
 		/** Milliseconds to wait after typing before asking for suggestions. */
@@ -40,7 +41,8 @@
 		value = $bindable([]),
 		onsubmit,
 		source,
-		applied,
+		dirty = false,
+		blocked,
 		placeholder = 'Search by tag',
 		disabled = false,
 		debounce = 150
@@ -75,7 +77,6 @@
 	});
 
 	const full = $derived(termCount(value) >= MAX_TERMS);
-	const dirty = $derived(applied !== undefined && !sameQuery(value, applied));
 
 	/** Where the part being typed starts: after the last ` | `, or 0. Suggestions are for that part. */
 	const partStart = $derived.by(() => {
@@ -207,6 +208,7 @@
 	function submit() {
 		if (!commitText()) return;
 		closeSuggestions();
+		if (blocked !== undefined) return;
 		onsubmit(value);
 	}
 
@@ -375,7 +377,15 @@
 				placeholder={value.length === 0 ? placeholder : ''}
 				disabled={disabled || full}
 			/>
-			<button type="button" class="search" class:dirty onclick={submit} {disabled}>
+			<button
+				type="button"
+				class="search"
+				class:dirty
+				onclick={submit}
+				{disabled}
+				aria-disabled={blocked !== undefined}
+				aria-describedby={blocked !== undefined ? messageID : undefined}
+			>
 				<svg viewBox="0 0 20 20" aria-hidden="true">
 					<circle cx="8.5" cy="8.5" r="5.5" /><path d="M13 13l4.5 4.5" />
 				</svg>
@@ -407,8 +417,8 @@
 	</div>
 
 	<p id={messageID} class="message" aria-live="polite">
-		{#if message}{message}{:else if full}A search can have at most {MAX_TERMS} terms. Remove one to add
-			another.{/if}
+		{#if message}{message}{:else if blocked !== undefined}{blocked}{:else if full}A search can have
+			at most {MAX_TERMS} terms. Remove one to add another.{/if}
 	</p>
 </div>
 
@@ -652,6 +662,12 @@
 		&:disabled {
 			cursor: default;
 			background: var(--sea-blue);
+		}
+
+		/* Blocked (the filters need fixing): still focusable, so its note is read */
+		&[aria-disabled='true'] {
+			cursor: not-allowed;
+			background: color-mix(in srgb, var(--sea-blue) 55%, var(--nimbus));
 		}
 
 		/* A dot: the chips differ from the search that was last run */

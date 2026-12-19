@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { gridSearch, searchHref, detailHref, backHref } from './gridURL.ts';
-import type { TagQuery } from './tagQuery.ts';
+import { gridSearch, searchHref, detailHref, backHref, withoutParam } from './gridURL.ts';
+import { emptySearch, type MediaSearch } from './mediaSearch.ts';
 
-const elf: TagQuery = [{ kind: 'tag', name: 'elf', negated: false }];
+const elf: MediaSearch = { ...emptySearch(), tags: [{ kind: 'tag', name: 'elf', negated: false }] };
 const tagsParam = (href: string) => new URL(href, 'http://x').searchParams.get('tags');
 
 describe('gridSearch', () => {
@@ -28,12 +28,32 @@ describe('searchHref', () => {
 	});
 
 	it('removes tags for an empty query', () => {
-		expect(searchHref(new URL('http://x/media?tags=%5B%22elf%22%5D&offset=100'), [])).toBe(
-			'/media'
-		);
-		expect(searchHref(new URL('http://x/media?tags=%5B%22elf%22%5D&count=20'), [])).toBe(
+		expect(
+			searchHref(new URL('http://x/media?tags=%5B%22elf%22%5D&offset=100'), emptySearch())
+		).toBe('/media');
+		expect(searchHref(new URL('http://x/media?tags=%5B%22elf%22%5D&count=20'), emptySearch())).toBe(
 			'/media?count=20'
 		);
+	});
+
+	it('writes filters and sort, replacing the old ones', () => {
+		const search: MediaSearch = {
+			...emptySearch(),
+			filters: { rating: [{ min: 4, max: null }], isVideo: false },
+			sort: 'picks'
+		};
+		expect(
+			searchHref(new URL('http://x/media?count=50&reaction=like&sort=rank&offset=100'), search)
+		).toBe('/media?count=50&rating=4-&isVideo=false&sort=picks');
+	});
+});
+
+describe('withoutParam', () => {
+	it('drops one parameter and the offset', () => {
+		expect(
+			withoutParam(new URL('http://x/media?rating=7&reaction=like&offset=100'), 'rating')
+		).toBe('/media?reaction=like');
+		expect(withoutParam(new URL('http://x/media?rating=7'), 'rating')).toBe('/media');
 	});
 });
 
@@ -42,6 +62,13 @@ describe('detailHref', () => {
 		const href = detailHref(812, new URLSearchParams('offset=100&tags=%5B%22elf%22%5D'));
 		expect(new URL(href, 'http://x').searchParams.get('from')).toBe(
 			'offset=100&tags=%5B%22elf%22%5D'
+		);
+	});
+
+	it('carries filters and sort', () => {
+		const href = detailHref(1, new URLSearchParams('rating=4-&junk=1&sort=picks&name=cat'));
+		expect(new URL(href, 'http://x').searchParams.get('from')).toBe(
+			'rating=4-&name=cat&sort=picks'
 		);
 	});
 
@@ -60,6 +87,12 @@ describe('backHref', () => {
 	it('reads an old numeric from as the offset', () => {
 		expect(backHref('100')).toBe('/media?offset=100');
 		expect(backHref('0')).toBe('/media');
+	});
+
+	it('keeps filters and sort', () => {
+		expect(backHref('offset=100&reaction=like&sort=newest')).toBe(
+			'/media?offset=100&reaction=like&sort=newest'
+		);
 	});
 
 	it('drops anything the grid does not understand', () => {
