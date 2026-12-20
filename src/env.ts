@@ -6,10 +6,13 @@ import { defineEnvVars } from '@sveltejs/kit/env';
 export const variables = defineEnvVars({
 	PUBLIC_API_URL: {
 		public: true,
-		description: 'Base URL of the Express backend',
+		description: "Base URL of the Express backend's API, path included (http://localhost:3000/api)",
 		schema: (value) => {
 			if (!value) throw new Error('PUBLIC_API_URL is required (see .env.example)');
-			return new URL(value).origin; // validates the URL and strips any trailing slash
+			// Validates the URL and keeps its path, since the API lives under /api (mimi-api specs/23-api-route-prefix).
+			// The query, the hash and any trailing slash are dropped.
+			const url = new URL(value);
+			return (url.origin + url.pathname).replace(/\/+$/, '');
 		}
 	}
 });

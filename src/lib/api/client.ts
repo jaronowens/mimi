@@ -8,6 +8,7 @@ export type Query = Record<string, string | number | boolean | undefined>;
 
 export interface ClientOptions {
 	fetch: typeof fetch;
+	/** The API's root, which may have a path (http://localhost:3000/api). Request paths are appended to it. */
 	baseURL: string;
 	getToken: () => string | null;
 	/** Called on a 401 from anything but POST /user/login: the token is missing, bad or expired. */
@@ -55,8 +56,10 @@ export function createClient(options: ClientOptions): Client {
 	const maxRetryWaitMs = options.maxRetryWaitMs ?? 60_000;
 	const sleep = options.sleep ?? defaultSleep;
 
+	// Appended, not resolved: new URL('/media', 'http://host/api') would drop the base's /api
+	const root = baseURL.replace(/\/+$/, '');
 	const buildURL = (path: string, query?: Query): URL => {
-		const url = new URL(path, baseURL);
+		const url = new URL(root + (path.startsWith('/') ? path : `/${path}`));
 		for (const [key, value] of Object.entries(query ?? {})) {
 			if (value !== undefined) url.searchParams.append(key, String(value));
 		}

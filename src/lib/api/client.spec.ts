@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { createClient, type ClientOptions } from './client.ts';
 import { ApiError } from './errors.ts';
 
-const BASE = 'http://api.test';
+const BASE = 'http://api.test/api';
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
 	new Response(JSON.stringify(body), {
@@ -55,6 +55,21 @@ describe('requests', () => {
 		await client.get('/media', { tags: '["a"]', limit: 10, random: true, sort: undefined });
 		expect(calls[0].url).toBe(`${BASE}/media?tags=%5B%22a%22%5D&limit=10&random=true`);
 		expect(calls[0].init.method).toBe('GET');
+	});
+
+	it("appends the path to the base URL's own path, with or without a trailing slash", async () => {
+		for (const baseURL of [
+			'http://api.test/api',
+			'http://api.test/api/',
+			'http://api.test/api//'
+		]) {
+			const { client, calls } = setup([json(200, [])], { baseURL });
+			await client.get('/media/7');
+			expect(calls[0].url, baseURL).toBe('http://api.test/api/media/7');
+		}
+		const { client, calls } = setup([json(200, [])], { baseURL: 'http://api.test' });
+		await client.get('/media/7');
+		expect(calls[0].url).toBe('http://api.test/media/7');
 	});
 
 	it('adds a Bearer token only when one is stored', async () => {

@@ -3,7 +3,7 @@ import { createClient } from './client.ts';
 import { ApiError } from './errors.ts';
 import { rankApi } from './rank.ts';
 
-const BASE = 'http://api.test';
+const BASE = 'http://api.test/api';
 
 /* rankApi over a client whose fetch answers every call with one response, recording the calls. */
 function setup(respond: () => Response) {
