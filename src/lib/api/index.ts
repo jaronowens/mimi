@@ -4,6 +4,7 @@ import { userApi } from './user.ts';
 import { statusApi } from './status.ts';
 import { mediaApi } from './media.ts';
 import { tagsApi } from './tags.ts';
+import { rankApi } from './rank.ts';
 import { getToken, markSignedOut, setStarting } from '../session.svelte.ts';
 
 /*
@@ -27,7 +28,8 @@ export function createApi(fetch: typeof globalThis.fetch) {
 		user: userApi(client),
 		status: statusApi(client),
 		media: mediaApi(client),
-		tags: tagsApi(client)
+		tags: tagsApi(client),
+		rank: rankApi(client)
 	};
 }
 

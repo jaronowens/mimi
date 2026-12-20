@@ -4,6 +4,7 @@
 	import { page, navigating } from '$app/state';
 	import { createApi, loginPath } from '#lib/api/index.ts';
 	import { session, logout } from '#lib/session.svelte.ts';
+	import { rankHref } from '#lib/rankPrefs.svelte.ts';
 	import type { LayoutProps } from './$types';
 	import '../css/styles.css';
 
@@ -24,6 +25,11 @@
 	// In multi-user mode this leaves the session signed out and the effect above sends the user to /login (returning
 	// here afterwards); in single-user mode logout signs straight back in as default.
 	const logOut = () => logout(createApi(fetch));
+
+	// The ranker opens on the pool it last showed (specs/05-tag-ranker)
+	const rankingsHref = $derived(
+		rankHref(session.state.status === 'signedIn' ? session.state.user.username : 'default')
+	);
 </script>
 
 <svelte:head>
@@ -36,7 +42,7 @@
 		<ul>
 			<li><a href="/media">Browse</a></li>
 			<li><a href="/">Collections</a></li>
-			<li><a href="/">Rankings</a></li>
+			<li><a href={rankingsHref}>Rankings</a></li>
 			<li><a href="/">Apps</a></li>
 			<li><a href="/">Settings</a></li>
 			<!-- stubs. added the default route to quiet error logs in the console until these have actual pages. -->
@@ -76,6 +82,8 @@
 		font-family: var(--lato);
 		padding-inline-start: 0;
 		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
 		list-style: none;
 		gap: 0 12px;
 		text-transform: uppercase;
@@ -89,10 +97,6 @@
 				&:focus-visible {
 					color: var(--navy);
 				}
-			}
-			&:not(:last-of-type)::after {
-				content: ' \2022';
-				color: var(--sea-blue);
 			}
 		}
 	}

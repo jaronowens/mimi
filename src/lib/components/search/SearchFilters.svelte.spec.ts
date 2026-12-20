@@ -186,6 +186,9 @@ describe('SearchFilters', () => {
 
 		it('applies and closes', async () => {
 			const { state, onapply } = setup({ inline: false, open: true });
+			// Wait for the drawer's slide-in to finish: a click mid-slide can land on the backdrop, which closes it
+			await expect.element(page.getByRole('dialog')).toBeVisible();
+			await Promise.all(document.getAnimations().map((animation) => animation.finished));
 			await page.getByRole('button', { name: 'Apply' }).click();
 			expect(onapply).toHaveBeenCalledOnce();
 			expect(state().open).toBe(false);
