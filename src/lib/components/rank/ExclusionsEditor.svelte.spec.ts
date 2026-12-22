@@ -9,7 +9,7 @@ const ns = (namespace: string, tagCount = 3): NamespaceSummary =>
 
 function setup(
 	patterns: string[] = [],
-	namespaces = [ns('meta', 94), ns('source', 2), ns('character')]
+	namespaces = [ns('collection', 94), ns('source', 2), ns('meta'), ns('character')]
 ) {
 	const onsave = vi.fn<(patterns: string[]) => void>();
 	render(ExclusionsEditor, { patterns, namespaces, suggest: async () => [], onsave });
@@ -41,21 +41,24 @@ describe('ExclusionsEditor', () => {
 	});
 
 	it('removes a pattern', async () => {
-		const { onsave } = setup(['meta:', 'tagme']);
-		await page.getByRole('button', { name: 'Remove meta:' }).click();
+		const { onsave } = setup(['source:', 'tagme']);
+		await page.getByRole('button', { name: 'Remove source:' }).click();
 		await save().click();
 		expect(onsave).toHaveBeenCalledWith(['tagme']);
 	});
 
 	it('suggests only file namespaces that exist, while nothing is saved', async () => {
 		setup();
-		await expect.element(page.getByRole('button', { name: /^meta:/ })).toBeVisible();
+		await expect.element(page.getByRole('button', { name: /^collection:/ })).toBeVisible();
 		await expect.element(page.getByRole('button', { name: /^source:/ })).toBeVisible();
-		await expect.element(page.getByRole('button', { name: /^rating:/ })).not.toBeInTheDocument();
-		await expect.element(page.getByRole('button', { name: /^character:/ })).not.toBeInTheDocument();
-		await page.getByRole('button', { name: /^meta:/ }).click();
-		expect(chips()).toEqual(['meta:']);
+		// meta: is excluded by default; character: is identity
 		await expect.element(page.getByRole('button', { name: /^meta:/ })).not.toBeInTheDocument();
+		await expect.element(page.getByRole('button', { name: /^character:/ })).not.toBeInTheDocument();
+		await page.getByRole('button', { name: /^collection:/ }).click();
+		expect(chips()).toEqual(['collection:']);
+		await expect
+			.element(page.getByRole('button', { name: /^collection:/ }))
+			.not.toBeInTheDocument();
 	});
 
 	it('suggests nothing once something is saved', async () => {

@@ -2,18 +2,45 @@
  * The tag ranker's logic, with no UI (specs/05-tag-ranker): which tags count, how chips are shown and ordered, what an
  * answer adds to the counters, the visit's undo stack and tally, and the keyboard map.
  */
-import type { Comparison, Matchup, MediaNode, UserMediaChange } from '@mimi/api-types';
+import type {
+	Comparison,
+	Matchup,
+	MediaNode,
+	TagKind,
+	TagKinds,
+	UserMediaChange
+} from '@mimi/api-types';
 
 export type Answer = 'left' | 'right' | 'draw' | 'skip';
 
-/* --- Exclusions --- */
+/* --- Tag kinds --- */
+
+/** No rules and no namespaces: every tag is content. What the ranker assumes until GET /rank/tag-kinds answers. */
+export const NO_TAG_KINDS: TagKinds = { rules: [], namespaces: [] };
+
+/** A tag's namespace: the text before its first colon, if that isn't empty (mimi-api specs/20-tag-namespaces). */
+export function namespaceOf(tag: string): string | null {
+	const colon = tag.indexOf(':');
+	return colon > 0 ? tag.slice(0, colon) : null;
+}
 
 /**
- * Whether a tag is excluded from ranking: a pattern ending in `:` excludes its whole namespace, any other pattern only
- * the tag of exactly that name. Both are already normalized by the API.
+ * A tag's kind for the caller (mimi-api specs/25-tag-kinds). The first match wins: a rule naming the tag exactly, then
+ * its namespace's kind as GET /rank/tag-kinds resolved it (the caller's rule, Mimi's default, or content), then a rule
+ * for the namespace, then content. A colon in a subtag means nothing: `series:nier:automata` is in namespace `series`.
+ * Names and patterns are both already normalized by the API.
  */
-export const isExcluded = (tag: string, patterns: readonly string[]): boolean =>
-	patterns.some((pattern) => (pattern.endsWith(':') ? tag.startsWith(pattern) : tag === pattern));
+export function kindOf(tag: string, kinds: TagKinds): TagKind {
+	const exact = kinds.rules.find((rule) => rule.pattern === tag);
+	if (exact) return exact.kind;
+	const namespace = namespaceOf(tag);
+	if (namespace === null) return 'content';
+	return (
+		kinds.namespaces.find((ns) => ns.namespace === namespace)?.kind ??
+		kinds.rules.find((rule) => rule.pattern === `${namespace}:`)?.kind ??
+		'content'
+	);
+}
 
 /* --- Chips --- */
 
@@ -27,7 +54,7 @@ export interface Chip {
 }
 
 export interface ChipOptions {
-	exclusions: readonly string[];
+	kinds: TagKinds;
 	affinities: ReadonlyMap<string, number>;
 	predictions: boolean;
 }
@@ -41,7 +68,7 @@ export function buildChips(side: MediaNode, other: MediaNode, options: ChipOptio
 	const chips: Chip[] = side.tags.map((name) => {
 		const state: ChipState = shared.has(name)
 			? 'shared'
-			: isExcluded(name, options.exclusions)
+			: kindOf(name, options.kinds) === 'excluded'
 				? 'excluded'
 				: 'normal';
 		return options.predictions

@@ -64,15 +64,19 @@ describe('rankApi', () => {
 		]);
 	});
 
-	it('reads and replaces exclusions, rebuilds, and gets agreement', async () => {
+	it('reads and replaces tag kinds, rebuilds, and gets agreement', async () => {
 		const { rank, calls } = setup(noContent);
-		await rank.getExclusions();
-		await expect(rank.putExclusions(['source:', 'tagme'])).resolves.toBeUndefined();
+		const rules = [
+			{ pattern: 'source:', kind: 'excluded' as const },
+			{ pattern: 'title:summoning serial', kind: 'identity' as const }
+		];
+		await rank.getTagKinds();
+		await expect(rank.putTagKinds(rules)).resolves.toBeUndefined();
 		await expect(rank.rebuild()).resolves.toBeUndefined();
 		await rank.getAgreement(5);
 		expect(calls).toEqual([
-			{ url: '/rank/exclusions', method: 'GET', body: undefined },
-			{ url: '/rank/exclusions', method: 'PUT', body: { patterns: ['source:', 'tagme'] } },
+			{ url: '/rank/tag-kinds', method: 'GET', body: undefined },
+			{ url: '/rank/tag-kinds', method: 'PUT', body: { rules } },
 			{ url: '/rank/rebuild', method: 'POST', body: undefined },
 			{ url: '/rank/agreement?count=5', method: 'GET', body: undefined }
 		]);

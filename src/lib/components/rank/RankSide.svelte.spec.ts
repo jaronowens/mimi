@@ -2,6 +2,7 @@ import { page } from 'vitest/browser';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import RankSide from './RankSide.svelte';
+import type { TagKinds } from '@mimi/api-types';
 import { buildChips } from '#lib/rank.ts';
 import { imageNode } from '#lib/test/media.ts';
 
@@ -16,8 +17,13 @@ const affinities = new Map([
 	['apple', -2]
 ]);
 
+const kinds: TagKinds = {
+	rules: [],
+	namespaces: [{ namespace: 'meta', kind: 'excluded', source: 'default', tags: 1 }]
+};
+
 function setup(predictions: boolean) {
-	const chips = buildChips(left, right, { exclusions: ['meta:'], affinities, predictions });
+	const chips = buildChips(left, right, { kinds, affinities, predictions });
 	render(RankSide, { node: left, chips, predictions, galleryID: 'g', label: 'Left' });
 }
 

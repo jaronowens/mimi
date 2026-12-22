@@ -3,8 +3,9 @@ import type {
 	Comparison,
 	ComparisonResult,
 	Matchup,
-	RankExclusions,
-	TagAffinityView
+	TagAffinityView,
+	TagKinds,
+	TagRule
 } from '@mimi/api-types';
 import type { Client, Query } from './client.ts';
 
@@ -33,12 +34,19 @@ export const rankApi = (client: Client) => ({
 	listTags: (options: { order?: AffinityOrder; count?: number; reverse?: boolean } = {}) =>
 		client.get<TagAffinityView[]>('/rank/tags', options),
 
-	/** GET /rank/exclusions: tag names and `ns:` prefixes left out of ranking. */
-	getExclusions: () => client.get<RankExclusions>('/rank/exclusions'),
+	/**
+	 * GET /rank/tag-kinds (mimi-api specs/25-tag-kinds): the caller's rules, and the kind each namespace on some media
+	 * item gets, with where it came from.
+	 */
+	getTagKinds: () => client.get<TagKinds>('/rank/tag-kinds'),
 
-	/** PUT /rank/exclusions: replace the list. The API normalizes the patterns and rebuilds affinities (204). */
-	putExclusions: (patterns: string[]) =>
-		client.put<void>('/rank/exclusions', { patterns } satisfies RankExclusions),
+	/**
+	 * PUT /rank/tag-kinds: replace the caller's rules. The API normalizes the patterns and rebuilds affinities (204). A
+	 * duplicate pattern, an unknown kind, a namespace pattern with more than one colon (`series:nier:`) or more than 200
+	 * rules is a 400.
+	 */
+	putTagKinds: (rules: TagRule[]) =>
+		client.put<void>('/rank/tag-kinds', { rules } satisfies Pick<TagKinds, 'rules'>),
 
 	/** POST /rank/rebuild: replay every comparison now (204). */
 	rebuild: () => client.post<void>('/rank/rebuild'),

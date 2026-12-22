@@ -1,13 +1,14 @@
 <!--
-	Edits the tags and namespaces left out of tag ranking (specs/05-tag-ranker, "/rank/model"). The list is a draft until
-	Save, which the page sends to PUT /rank/exclusions (that rebuilds every affinity). While nothing is excluded, it
-	suggests the namespaces that usually describe the file rather than what's in it.
+	Edits the tags and namespaces the caller leaves out of tag ranking (specs/05-tag-ranker, "/rank/model"): their
+	`excluded` rules (mimi-api specs/25-tag-kinds). The list is a draft until Save, which the page sends to
+	PUT /rank/tag-kinds (that rebuilds every affinity). While there are none, it suggests personal namespaces that
+	usually describe the file rather than what's in it. Mimi already excludes `meta:` and `page:` by default.
 -->
 <script lang="ts">
 	import type { NamespaceSummary } from '@mimi/api-types';
 
 	/** Namespaces worth suggesting, in this order, when nothing is excluded yet. */
-	const SUGGESTED_NAMESPACES = ['source', 'meta', 'rating', 'collection', 'page'];
+	const SUGGESTED_NAMESPACES = ['source', 'collection'];
 
 	interface Props {
 		/** The saved patterns. The draft resets to them whenever they change. */
@@ -88,7 +89,7 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="hint">Nothing is excluded: every tag counts.</p>
+		<p class="hint">You haven't excluded anything.</p>
 	{/if}
 
 	{#if suggestions.length > 0}

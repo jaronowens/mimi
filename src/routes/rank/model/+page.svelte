@@ -48,6 +48,12 @@
 
 	/* --- Exclusions and rebuild --- */
 
+	// The editor handles only the caller's `excluded` rules for now; Save keeps their content and identity rules as
+	// they are, except where an exclusion now names the same pattern.
+	const exclusions = $derived(
+		data.tagKinds.rules.filter((rule) => rule.kind === 'excluded').map((rule) => rule.pattern)
+	);
+
 	let saving = $state(false);
 	let rebuilding = $state(false);
 
@@ -55,7 +61,13 @@
 		saving = true;
 		error = '';
 		try {
-			await api.rank.putExclusions(patterns);
+			const others = data.tagKinds.rules.filter(
+				(rule) => rule.kind !== 'excluded' && !patterns.includes(rule.pattern)
+			);
+			await api.rank.putTagKinds([
+				...others,
+				...patterns.map((pattern) => ({ pattern, kind: 'excluded' as const }))
+			]);
 			await invalidateAll();
 			await loadTags();
 			note = 'Saved. Every affinity was rebuilt without the excluded tags.';
@@ -222,9 +234,12 @@
 	<div class="side">
 		<section class="card">
 			<h2>Exclusions</h2>
-			<p class="hint">Excluded tags take no part in comparisons, matchups or rank scores.</p>
+			<p class="hint">
+				Excluded tags take no part in comparisons, matchups or rank scores. <code>meta:</code> and
+				<code>page:</code> tags are excluded by default.
+			</p>
 			<ExclusionsEditor
-				patterns={data.exclusions}
+				patterns={exclusions}
 				namespaces={data.namespaces}
 				{suggest}
 				onsave={saveExclusions}

@@ -1,31 +1,66 @@
 import { describe, it, expect } from 'vitest';
-import type { Comparison } from '@mimi/api-types';
+import type { Comparison, TagKinds } from '@mimi/api-types';
 import {
 	UNDO_STACK_LIMIT,
 	UndoStack,
 	buildChips,
 	chipTint,
 	counterChanges,
-	isExcluded,
+	NO_TAG_KINDS,
 	keyAction,
+	kindOf,
+	namespaceOf,
 	type KeyContext,
 	type ShownMatchup
 } from './rank.ts';
 import { imageNode } from './test/media.ts';
 
-describe('isExcluded', () => {
-	const patterns = ['meta:', 'tagme'];
+describe('namespaceOf', () => {
+	it('is the text before the first colon, if any', () => {
+		expect(namespaceOf('series:nier:automata')).toBe('series');
+		expect(namespaceOf('cat')).toBeNull();
+		expect(namespaceOf(':)')).toBeNull();
+	});
+});
 
-	it('matches whole names and namespace prefixes', () => {
-		expect(isExcluded('meta:highres', patterns)).toBe(true);
-		expect(isExcluded('tagme', patterns)).toBe(true);
+describe('kindOf', () => {
+	const kinds: TagKinds = {
+		rules: [
+			{ pattern: 'source:', kind: 'excluded' },
+			{ pattern: 'tagme', kind: 'excluded' },
+			{ pattern: 'series:nier:automata', kind: 'content' },
+			{ pattern: 'title:', kind: 'excluded' }
+		],
+		namespaces: [
+			{ namespace: null, kind: 'content', source: 'default', tags: 10 },
+			{ namespace: 'series', kind: 'identity', source: 'default', tags: 4 },
+			{ namespace: 'meta', kind: 'excluded', source: 'default', tags: 2 },
+			{ namespace: 'source', kind: 'excluded', source: 'rule', tags: 3 },
+			{ namespace: 'chacter', kind: 'content', source: 'fallback', tags: 1 }
+		]
+	};
+
+	it('takes a rule naming the tag over its namespace', () => {
+		expect(kindOf('series:nier:automata', kinds)).toBe('content');
+		expect(kindOf('tagme', kinds)).toBe('excluded');
 	});
 
-	it('never matches part of a name', () => {
-		expect(isExcluded('metal', patterns)).toBe(false);
-		expect(isExcluded('meta', patterns)).toBe(false);
-		expect(isExcluded('tagme too', patterns)).toBe(false);
-		expect(isExcluded('source:meta:x', patterns)).toBe(false);
+	it("takes the namespace's resolved kind, matching the namespace only before the first colon", () => {
+		expect(kindOf('series:league of legends', kinds)).toBe('identity');
+		expect(kindOf('series:nier:replicant', kinds)).toBe('identity');
+		expect(kindOf('meta:highres', kinds)).toBe('excluded');
+		expect(kindOf('source:pixiv', kinds)).toBe('excluded');
+		expect(kindOf('chacter:ahri', kinds)).toBe('content');
+	});
+
+	it("falls back to a namespace rule for a namespace the list doesn't have, then to content", () => {
+		expect(kindOf('title:summoning serial', kinds)).toBe('excluded');
+		expect(kindOf('vibe:glamorous', kinds)).toBe('content');
+		expect(kindOf('metal', kinds)).toBe('content');
+	});
+
+	it('treats every tag as content with no kinds loaded', () => {
+		expect(kindOf('meta:highres', NO_TAG_KINDS)).toBe('content');
 	});
 });
 
@@ -40,8 +75,12 @@ describe('buildChips', () => {
 	const names = (chips: { name: string }[]) => chips.map((c) => c.name);
 
 	it('marks shared and excluded tags; shared wins over excluded', () => {
+		const kinds: TagKinds = {
+			rules: [{ pattern: 'cat', kind: 'excluded' }],
+			namespaces: [{ namespace: 'meta', kind: 'excluded', source: 'default', tags: 1 }]
+		};
 		const chips = buildChips(left, right, {
-			exclusions: ['meta:', 'cat'],
+			kinds,
 			affinities,
 			predictions: false
 		});
@@ -54,13 +93,13 @@ describe('buildChips', () => {
 	});
 
 	it('orders by name with predictions off, and gives no affinities', () => {
-		const chips = buildChips(left, right, { exclusions: [], affinities, predictions: false });
+		const chips = buildChips(left, right, { kinds: NO_TAG_KINDS, affinities, predictions: false });
 		expect(names(chips)).toEqual(['meta:highres', 'outdoors', 'zebra', 'cat']);
 		expect(chips.every((c) => c.affinity === undefined)).toBe(true);
 	});
 
 	it('orders by affinity with predictions on, unknown as 0, shared still last', () => {
-		const chips = buildChips(left, right, { exclusions: [], affinities, predictions: true });
+		const chips = buildChips(left, right, { kinds: NO_TAG_KINDS, affinities, predictions: true });
 		expect(chips.map((c) => [c.name, c.affinity])).toEqual([
 			['zebra', 3],
 			['meta:highres', 0],

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { Matchup, MediaNode } from '@mimi/api-types';
+	import type { Matchup, MediaNode, TagKinds } from '@mimi/api-types';
 	import { ApiError, createApi } from '#lib/api/index.ts';
 	import MediaSourcePicker from '#lib/components/search/MediaSourcePicker.svelte';
 	import RankSide from '#lib/components/rank/RankSide.svelte';
@@ -9,6 +9,7 @@
 	import { createLightbox } from '#lib/lightbox.ts';
 	import { sourceParams, sourceQuery, type MediaSource } from '#lib/mediaSource.ts';
 	import {
+		NO_TAG_KINDS,
 		UndoStack,
 		buildChips,
 		counterChanges,
@@ -51,18 +52,18 @@
 		if (data.errors.length === 0) savePool(user, data.source);
 	});
 
-	/* --- Exclusions and predictions --- */
+	/* --- Tag kinds and predictions --- */
 
-	let exclusions = $state<string[]>([]);
+	let kinds = $state<TagKinds>(NO_TAG_KINDS);
 	let affinities = $state<Map<string, number>>(new Map());
 	let predictions = $state(false);
 	$effect(() => {
 		predictions = loadPredictions(user);
 	});
 
-	const loadExclusions = () =>
-		api.rank.getExclusions().then(
-			(result) => (exclusions = result.patterns),
+	const loadKinds = () =>
+		api.rank.getTagKinds().then(
+			(result) => (kinds = result),
 			() => {} // the italics are a hint; the ranker works without them
 		);
 	const loadAffinities = () =>
@@ -72,7 +73,7 @@
 		);
 
 	$effect(() => {
-		loadExclusions();
+		loadKinds();
 	});
 	// Affinities are only fetched while predictions show
 	$effect(() => {
@@ -85,7 +86,7 @@
 	};
 
 	const chipsFor = (side: MediaNode, other: MediaNode) =>
-		buildChips(side, other, { exclusions, affinities, predictions });
+		buildChips(side, other, { kinds, affinities, predictions });
 
 	/* --- Answering --- */
 
@@ -250,7 +251,10 @@
 	{:else if noPair || !current}
 		<section class="notice">
 			<h2>This pool can't make a pair</h2>
-			<p>It needs at least two images with three or more tags that aren't excluded.</p>
+			<p>
+				It needs at least two images with three or more content tags, differing by at least one
+				content tag on each side.
+			</p>
 			<button type="button" class="text-button" onclick={() => (filtersOpen = true)}>
 				Change the filters
 			</button>
