@@ -10,13 +10,18 @@
 		saving?: boolean;
 		/** Shown above the info panel, for page controls such as a back link. */
 		controls?: Snippet;
+		/** Laid over the media, for the previous and next arrows. */
+		overlay?: Snippet;
 	}
 
-	let { node, onuserchange, saving = false, controls }: Props = $props();
+	let { node, onuserchange, saving = false, controls, overlay }: Props = $props();
 </script>
 
 <div class="viewer">
-	<MediaView {node} />
+	<div class="stage">
+		<MediaView {node} />
+		{@render overlay?.()}
+	</div>
 	<div class="side">
 		{@render controls?.()}
 		<MediaInfo {node} {onuserchange} {saving} />
@@ -29,6 +34,11 @@
 		grid-template-columns: minmax(0, 1fr) 20rem;
 		gap: 1.5rem;
 		align-items: start;
+	}
+
+	.stage {
+		position: relative;
+		min-width: 0;
 	}
 
 	.side {

@@ -1,50 +1,23 @@
 <script lang="ts">
 	import type { MediaNode } from '@mimi/api-types';
-	import { beforeNavigate } from '$app/navigation';
 	import { hasFile } from '#lib/media.ts';
-	import { escapeHTML } from '#lib/html.ts';
-	import { createLightbox } from '#lib/lightbox.ts';
 	import MediaThumb from './MediaThumb.svelte';
 
 	interface Props {
 		items: MediaNode[];
-		/** Open items in a lightbox. Without it, items link to their detail page. */
-		lightbox?: boolean;
-		/** The detail page link for an item. */
-		detailHref?: (node: MediaNode) => string;
+		/** The detail page link for an item, given its index in `items`. */
+		detailHref?: (node: MediaNode, index: number) => string;
 	}
 
-	let { items, lightbox = true, detailHref = (node) => `/media/${node.id}` }: Props = $props();
-
-	// Unique per grid, so two grids on one page are two galleries
-	const galleryID = $props.id();
-	const lb = createLightbox(galleryID);
-
-	// The lightbox lives in <body>, outside the page: close it before leaving (for example by its "Open details" link)
-	beforeNavigate(lb.close);
-
-	// GLightbox inserts the title and description as HTML
-	const description = (node: MediaNode) =>
-		`<a class="lightbox-details" href="${escapeHTML(detailHref(node))}">Open details</a>`;
+	let { items, detailHref = (node) => `/media/${node.id}` }: Props = $props();
 </script>
 
-<div class="grid" {@attach lightbox ? lb.attach(() => items) : undefined}>
-	{#each items as node (node.id)}
-		{#if !hasFile(node)}
-			<div class="item"><MediaThumb {node} /></div>
-		{:else if lightbox}
-			<a
-				class="item glightbox"
-				href={node.imageURL}
-				data-gallery={galleryID}
-				data-type={node.isVideo ? 'video' : 'image'}
-				data-title={escapeHTML(node.name)}
-				data-description={description(node)}
-			>
-				<MediaThumb {node} />
-			</a>
+<div class="grid">
+	{#each items as node, index (node.id)}
+		{#if hasFile(node)}
+			<a class="item" href={detailHref(node, index)}><MediaThumb {node} /></a>
 		{:else}
-			<a class="item" href={detailHref(node)}><MediaThumb {node} /></a>
+			<div class="item"><MediaThumb {node} /></div>
 		{/if}
 	{/each}
 </div>

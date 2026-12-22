@@ -57,8 +57,9 @@
 		return query ? `/media?${query}` : '/media';
 	};
 
-	// The detail page's "Back to grid" returns to this page of this search
-	const itemHref = (node: MediaNode) => detailHref(node.id, page.url.searchParams);
+	// The detail page's "Back to grid" returns to this search, and its arrows step through it from the item's place
+	const itemHref = (node: MediaNode, index: number) =>
+		detailHref(node.id, page.url.searchParams, data.offset + index);
 </script>
 
 <svelte:head>

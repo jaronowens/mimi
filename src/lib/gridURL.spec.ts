@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { gridSearch, searchHref, detailHref, backHref, withoutParam } from './gridURL.ts';
+import {
+	gridSearch,
+	searchHref,
+	detailHref,
+	backHref,
+	withoutParam,
+	stepHref,
+	parseAt
+} from './gridURL.ts';
 import { emptySearch, type MediaSearch } from './mediaSearch.ts';
 
 const elf: MediaSearch = { ...emptySearch(), tags: [{ kind: 'tag', name: 'elf', negated: false }] };
@@ -75,6 +83,33 @@ describe('detailHref', () => {
 	it('adds nothing on a plain first page', () => {
 		expect(detailHref(812, new URLSearchParams())).toBe('/media/812');
 	});
+
+	it('carries the place in the search as at', () => {
+		expect(detailHref(812, new URLSearchParams(), 0)).toBe('/media/812?at=0');
+		const href = detailHref(812, new URLSearchParams('offset=100'), 157);
+		expect(new URL(href, 'http://x').searchParams.get('at')).toBe('157');
+	});
+});
+
+describe('stepHref', () => {
+	it('keeps from as it is and sets at', () => {
+		expect(stepHref(5, 'offset=100&sort=newest', 101)).toBe(
+			'/media/5?from=offset%3D100%26sort%3Dnewest&at=101'
+		);
+		expect(stepHref(5, null, 3)).toBe('/media/5?at=3');
+		expect(stepHref(5, '', undefined)).toBe('/media/5');
+	});
+});
+
+describe('parseAt', () => {
+	it('reads whole numbers only', () => {
+		expect(parseAt('0')).toBe(0);
+		expect(parseAt('42')).toBe(42);
+		expect(parseAt(null)).toBeUndefined();
+		expect(parseAt('-1')).toBeUndefined();
+		expect(parseAt('1.5')).toBeUndefined();
+		expect(parseAt('x')).toBeUndefined();
+	});
 });
 
 describe('backHref', () => {
@@ -97,6 +132,15 @@ describe('backHref', () => {
 
 	it('drops anything the grid does not understand', () => {
 		expect(backHref('offset=100&redirect=https%3A%2F%2Fevil.test')).toBe('/media?offset=100');
+	});
+
+	it('goes to the page holding at, keeping count and the search', () => {
+		expect(backHref('offset=100&sort=newest', 250)).toBe('/media?offset=200&sort=newest');
+		expect(backHref('offset=100&count=50&sort=newest', 99)).toBe(
+			'/media?offset=50&count=50&sort=newest'
+		);
+		expect(backHref('offset=100', 42)).toBe('/media');
+		expect(backHref(null, 150)).toBe('/media?offset=100');
 	});
 
 	it('goes to /media with no from', () => {
